@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WarSandbox: Ancient Battle</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f3f1e7;
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 10px;
+    color: #222;
+  }
+  h1 {
+    text-align: center;
+    color: #5a2e0a;
+  }
+  label {
+    font-weight: bold;
+  }
+  select, input[type=number] {
+    padding: 5px;
+    margin: 5px 10px 10px 0;
+    width: 120px;
+  }
+  button {
+    background-color: #5a2e0a;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    margin-top: 10px;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  button:hover {
+    background-color: #7c4810;
+  }
+  #result {
+    margin-top: 20px;
+    border: 2px solid #5a2e0a;
+    border-radius: 8px;
+    background: #fff7e6;
+    padding: 15px;
+    min-height: 100px;
+  }
+  .unit-input {
+    margin-bottom: 10px;
+  }
+  .unit-label {
+    display: inline-block;
+    width: 150px;
+  }
+</style>
+</head>
+<body>
+  <h1>WarSandbox: Ancient Battle</h1>
+
+  <p>Build your Roman army (Budget: 100 Denarii)</p>
+
+  <div id="army-builder">
+    <div class="unit-input">
+      <label class="unit-label" for="legionary">Legionary (10): </label>
+      <input type="number" id="legionary" min="0" max="10" value="0" />
+    </div>
+    <div class="unit-input">
+      <label class="unit-label" for="archer">Auxiliary Archer (8): </label>
+      <input type="number" id="archer" min="0" max="12" value="0" />
+    </div>
+    <div class="unit-input">
+      <label class="unit-label" for="cavalry">Equite Cavalry (15): </label>
+      <input type="number" id="cavalry" min="0" max="6" value="0" />
+    </div>
+    <div class="unit-input">
+      <label class="unit-label" for="spearmen">Triarii Spearmen (12): </label>
+      <input type="number" id="spearmen" min="0" max="8" value="0" />
+    </div>
+    <div class="unit-input">
+      <label class="unit-label" for="scorpion">Scorpion Artillery (20): </label>
+      <input type="number" id="scorpion" min="0" max="5" value="0" />
+    </div>
+  </div>
+
+  <p><strong>Choose Strategy:</strong></p>
+  <select id="strategy">
+    <option value="hold">Hold the Line (Defensive)</option>
+    <option value="swift">Swift Strike (Aggressive)</option>
+    <option value="divide">Divide & Flank (Tactical)</option>
+    <option value="ambush">Ambush Formation (Sneaky)</option>
+  </select>
+
+  <br />
+  <button id="battleBtn">Fight Battle!</button>
+
+  <div id="result"></div>
+
+<script>
+  const unitCosts = {
+    legionary: 10,
+    archer: 8,
+    cavalry: 15,
+    spearmen: 12,
+    scorpion: 20
+  };
+
+  document.getElementById('battleBtn').addEventListener('click', () => {
+    const legionary = parseInt(document.getElementById('legionary').value) || 0;
+    const archer = parseInt(document.getElementById('archer').value) || 0;
+    const cavalry = parseInt(document.getElementById('cavalry').value) || 0;
+    const spearmen = parseInt(document.getElementById('spearmen').value) || 0;
+    const scorpion = parseInt(document.getElementById('scorpion').value) || 0;
+
+    const totalCost = legionary * unitCosts.legionary +
+                      archer * unitCosts.archer +
+                      cavalry * unitCosts.cavalry +
+                      spearmen * unitCosts.spearmen +
+                      scorpion * unitCosts.scorpion;
+
+    const budget = 100;
+
+    const resultDiv = document.getElementById('result');
+    if (totalCost > budget) {
+      resultDiv.innerHTML = `<p style="color:red;">You exceeded the budget! Your army costs ${totalCost} Denarii, but budget is ${budget}.</p>`;
+      return;
+    }
+
+    const strategy = document.getElementById('strategy').value;
+
+    // Enemy army (fixed for simplicity)
+    const enemy = {
+      archers: 4,
+      cavalry: 3,
+      infantry: 4,
+      immortals: 2
+    };
+
+    // Simple battle simulation logic based on units & strategy
+
+    // Calculate your army power roughly
+    let yourPower = legionary * 3 + archer * 2 + cavalry * 4 + spearmen * 3 + scorpion * 5;
+    let enemyPower = enemy.archers * 2 + enemy.cavalry * 4 + enemy.infantry * 3 + enemy.immortals * 6;
+
+    // Strategy modifies yourPower
+    switch(strategy) {
+      case 'hold': 
+        yourPower *= 1.05; 
+        break;
+      case 'swift':
+        yourPower *= 1.1;
+        break;
+      case 'divide':
+        yourPower *= 1.15;
+        break;
+      case 'ambush':
+        yourPower *= 1.2;
+        break;
+    }
+
+    // Random factor to simulate battle chaos
+    const yourFinal = yourPower * (0.85 + Math.random() * 0.3);
+    const enemyFinal = enemyPower * (0.85 + Math.random() * 0.3);
+
+    let battleOutcome;
+    if (yourFinal > enemyFinal) {
+      battleOutcome = '🏆 Victory! Your Roman army crushed the Persians!';
+    } else if (yourFinal < enemyFinal) {
+      battleOutcome = '⚔️ Defeat! The Persians overpowered your forces.';
+    } else {
+      battleOutcome = '🤝 Draw! Both armies are evenly matched.';
+    }
+
+    // Show summary
+    resultDiv.innerHTML = `
+      <h3>Battle Result</h3>
+      <p><strong>Your Army Composition:</strong></p>
+      <ul>
+        <li>Legionaries: ${legionary}</li>
+        <li>Auxiliary Archers: ${archer}</li>
+        <li>Equite Cavalry: ${cavalry}</li>
+        <li>Triarii Spearmen: ${spearmen}</li>
+        <li>Scorpion Artillery: ${scorpion}</li>
+      </ul>
+      <p><strong>Strategy:</strong> ${document.getElementById('strategy').selectedOptions[0].text}</p>
+      <p><strong>Budget Used:</strong> ${totalCost} / ${budget} Denarii</p>
+      <hr />
+      <p><strong>${battleOutcome}</strong></p>
+      <p>Your Battle Power: ${yourFinal.toFixed(1)}</p>
+      <p>Enemy Battle Power: ${enemyFinal.toFixed(1)}</p>
+    `;
+  });
+</script>
+
+</body>
+</html>
